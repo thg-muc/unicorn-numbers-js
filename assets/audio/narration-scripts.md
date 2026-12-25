@@ -1,6 +1,6 @@
 # Audio Narration Scripts
 
-This file contains the English and German scripts for number narration in the Unicorn Numbers game.
+This file contains the English and German scripts for number narration in the Unicorn Numbers game. The matching pictures are drawn in `js/pictures.js`.
 
 ## Number 0
 

@@ -4,6 +4,16 @@ A Progressive Web App (PWA) educational game for children to learn number recogn
 
 Play by identifying the correct number from the choices presented and earn magical unicorn rewards! 🦄
 
+## 🎮 How it works
+
+- A game has **5 numbers with 3 questions each**. Every number is introduced with narration and a hand-drawn picture that has the shape of the digit, e.g. a swan for 2.
+- **Questions 1 and 2** are easy: the number and two clearly different letters. The picture is still visible in the first one, only its dotted digit in the second.
+- **Question 3** is hard: look-alikes such as 1 and I for the 7, or two similar numbers. The picture is hidden and only comes back after a wrong answer.
+- Tapping the picture or the speaker repeats the narration.
+- Every correct answer earns a **star**. With at least **10 stars** at the end of a game, a unicorn can be picked. With fewer, the stars are kept for the next game. The first unicorn is free.
+- **My unicorns** on the home screen shows all unicorns collected so far.
+- Once all 15 unicorns are collected, the **Unicorn Queen** appears. After that, a button on the home screen lets you start the collection again.
+
 ## ✨ Key Features
 
 - 📱 **Installable PWA** - Add to home screen on iOS and Android
@@ -11,7 +21,8 @@ Play by identifying the correct number from the choices presented and earn magic
 - 🦄 **Unicorn Collection** - Unlock 15 different magical unicorns
 - 🗣️ **Bilingual Audio** - English and German narration
 - 🎨 **Beautiful Design** - Glassmorphic UI with magical animations
-- 📊 **Progress Tracking** - Star-based scoring system
+- ✏️ **Hand-drawn Number Pictures** - Every object follows the shape of its digit
+- 📊 **Progress Tracking** - Stars and unicorns are saved on the device
 
 ## 📸 Screenshots
 
@@ -22,25 +33,26 @@ _Experience magical number learning with beautiful animations and unicorn reward
 
 ## Quick Start
 
-### Option 1: Using the start script (Recommended)
+Requires Node.js 22.22 or newer.
 
 ```bash
-./start.sh
+npm install
+npm run dev      # or ./start.sh
 ```
 
-### Option 2: Using npm
+The game opens at `http://localhost:3030`.
 
-```bash
-npm run dev
-```
+## Development
 
-### Option 3: Manual server start
+| Command                 | Purpose                                                 |
+| ----------------------- | ------------------------------------------------------- |
+| `npm run build`         | Compile `styles/input.css` to `styles.css` (Tailwind)   |
+| `npm test`              | Unit tests                                              |
+| `npm run test:coverage` | Unit tests with coverage, fails below 90%               |
+| `npm run test:e2e`      | Browser tests in all target modes (needs Google Chrome) |
+| `npm run lint`          | Check formatting                                        |
 
-```bash
-npx http-server -p 3030 -o
-```
-
-The game will open automatically in your browser at `http://localhost:3030`
+There is no bundler: the browser loads the modules in `js/` directly. See [AGENTS.md](AGENTS.md) for architecture and conventions.
 
 ## 📱 Installing as a Mobile App
 
