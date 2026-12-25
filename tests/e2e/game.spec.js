@@ -255,6 +255,20 @@ test('the queen celebrates a full collection', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
+test('the queen stands still with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page, { rewards: { unlockedIds: ALL_IDS } })
+  await page.locator('#lang-en').click()
+  await expect(page.locator('#queen-overlay')).toHaveClass(/active/)
+  const animations = await page.evaluate(() =>
+    [...document.querySelectorAll('.queen-content *')].map(
+      element => getComputedStyle(element).animationName
+    )
+  )
+  expect(new Set(animations)).toEqual(new Set(['none']))
+  await expect(page.locator('.queen-portrait')).toBeVisible()
+})
+
 for (const [count, name] of [
   [1, '15-gallery-1'],
   [7, '16-gallery-7'],

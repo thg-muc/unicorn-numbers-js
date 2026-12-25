@@ -270,6 +270,7 @@ describe('full collection', () => {
     expect(queen.classList).not.toContain('active')
     expect(saved().queenSeen).toBe(true)
     expect(visibleScreen()).toBe('intro-screen')
+    wait(700)
     expect($('#intro-screen .reset-button').classList).not.toContain('hidden')
 
     $('#intro-screen .reset-button').click()
@@ -296,9 +297,14 @@ describe('full collection', () => {
     $('#lang-en').click()
     wait(4000)
     expect($('#queen-overlay').classList).toContain('active')
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    $('#queen-overlay').click()
     expect($('#queen-overlay').classList).not.toContain('active')
 
+    wait(400)
+    $('#intro-screen').click() // second tap of a double tap
+    expect(game.session).toBeNull()
+
+    wait(300)
     $('#intro-screen .gallery-button').click() // visit her again
     wait(700)
     expect(game.session).toBeNull()
@@ -365,6 +371,22 @@ describe('gallery', () => {
     $('#gallery-back').click()
     wait(700)
     expect(visibleScreen()).toBe('start-screen')
+  })
+
+  it('does not start a game on a double tap on the back button', async () => {
+    await start({ rewards: { unlockedIds: [2] } })
+    $('#lang-en').click()
+    wait(700)
+    $('#intro-screen .gallery-button').click()
+    wait(700)
+    $('#gallery-back').click()
+    wait(350) // the intro is fading in, a tap on it starts a game
+    $('#intro-screen').click()
+    expect(game.session).toBeNull()
+
+    wait(300)
+    $('#intro-screen').click()
+    expect(game.session).not.toBeNull()
   })
 })
 

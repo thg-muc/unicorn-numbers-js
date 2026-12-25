@@ -153,15 +153,19 @@ export class GameController {
       () => {
         current.classList.add('hidden')
         current.classList.remove(...exit)
-        this.busy = false
 
         onShow()
         target.classList.remove('hidden')
         target.classList.add(entrance)
         target.scrollTop = 0
         onVisible()
+        // Taps count only once the screen is fully visible. The second tap of a
+        // double tap would otherwise hit whatever appears under the finger.
         setTimeout(
-          () => target.classList.remove(entrance),
+          () => {
+            target.classList.remove(entrance)
+            this.busy = false
+          },
           magical ? MAGIC_ENTRANCE_MS : FADE_MS
         )
       },
@@ -594,6 +598,10 @@ export class GameController {
     if (this.queenTimer || !overlay.classList.contains('active')) return
     overlay.classList.remove('active')
     $('queen-confetti').replaceChildren()
+
+    // A double tap must not reach the screen behind her
+    this.busy = true
+    setTimeout(() => (this.busy = false), 2 * FADE_MS)
   }
 
   // --- Overlays and starting over ------------------------------------------

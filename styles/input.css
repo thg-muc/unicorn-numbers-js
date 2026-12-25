@@ -1489,6 +1489,6 @@ body::before {
   }
   .queen-overlay.active::before,
   .queen-overlay.active * {
-    animation: none;
+    animation: none !important;
   }
 }

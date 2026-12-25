@@ -66,7 +66,7 @@ Test all of these on bigger changes (layout, screen flow, audio, service worker,
 - **Look-alikes:** never pair a number with a letter that looks identical in the card fonts (0/O, 1/I). The question would have two right answers.
 - **Pictures match the recordings:** the narration in `assets/audio/{en,de}/{n}.mp3` names the object. Changing an object needs new recordings and an update of `assets/audio/narration-scripts.md`.
 - **Pictures are shown twice at once**, so their SVG must not contain ids or gradients.
-- **Taps:** children tap fast and repeatedly. Every handler has to respect `this.busy`, which is set while something animates.
+- **Taps:** children tap fast and repeatedly. Every handler has to respect `this.busy`, which is set while something animates, including the fade-in of a new screen.
 - **Timers on a screen** go through `later()`, so they stop when the screen changes.
 - **Service worker:** add new files to `PRECACHE_URLS` and bump `CACHE_NAME` with every release. Otherwise installed apps keep the old version.
 - **Saved progress** (`unicornRewards`, `preferredLanguage` in localStorage) belongs to real children. Keep old saves readable.
