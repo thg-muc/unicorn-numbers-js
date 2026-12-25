@@ -1,7 +1,7 @@
 // Offline support: everything the game needs is cached on install.
 // Bump CACHE_NAME with every release, otherwise installed apps keep the old
 // files. tests/unit/service-worker.test.js checks that the list is complete.
-const CACHE_NAME = 'unicorn-numbers-v2'
+const CACHE_NAME = 'unicorn-numbers-v3'
 const PRECACHE_URLS = [
   '/',
   '/index.html',

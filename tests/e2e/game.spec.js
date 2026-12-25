@@ -81,7 +81,7 @@ const starsIn = (page, screen) =>
   page.locator(`#${screen} .star-meter .is-filled`)
 
 async function answerRound(page, shots = false) {
-  for (let question = 1; question <= 3; question++) {
+  for (let question = 1; question <= 4; question++) {
     const cards = page.locator('#choices .choice-card:not(.is-correct)')
     await expect(cards).toHaveCount(3)
     if (shots && question === 2) await expectFits(page, '08-dots')
@@ -127,7 +127,7 @@ test('plays from the starter unicorn to the first earned one', async ({
   await page.locator('#play-button').dblclick() // must start only one game
   await page.clock.runFor(1100)
 
-  for (let round = 1; round <= 5; round++) {
+  for (let round = 1; round <= 4; round++) {
     await expect(page.locator('#presentation-round-counter')).toHaveText(
       String(round)
     )
@@ -152,7 +152,7 @@ test('plays from the starter unicorn to the first earned one', async ({
   // A perfect game makes one unicorn
   await page.clock.runFor(1500)
   await expect(page.locator('#score-display')).toHaveText(
-    'Du hast 15 Sterne verdient!'
+    'Du hast 16 Sterne verdient!'
   )
   await page.locator('#end-button').click()
   await page.clock.runFor(700)
@@ -174,12 +174,12 @@ test('hard questions and the end screen fit', async ({ page }) => {
   await page.locator('#intro-screen').click()
   await page.clock.runFor(1100)
 
-  for (let round = 1; round <= 5; round++) {
+  for (let round = 1; round <= 4; round++) {
     await page.clock.runFor(5500)
     await page.locator('#number-presentation').click()
     await page.clock.runFor(700)
-    for (let question = 1; question <= 3; question++) {
-      const correct = question < 3 && round < 5
+    for (let question = 1; question <= 4; question++) {
+      const correct = question < 3
       if (round === 1 && question === 3) await expectFits(page, '09-hard')
       await page
         .locator(

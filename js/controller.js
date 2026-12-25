@@ -64,6 +64,7 @@ export class GameController {
     this.busy = false
     this.canContinue = false
     this.hasPicked = false
+    this.introPlayed = false
     this.queenTimer = null // set while the queen cannot be dismissed yet
     this.screenTimers = []
   }
@@ -198,9 +199,15 @@ export class GameController {
     }
   }
 
+  // The welcome is only spoken at the first start and after starting over
   showIntroScreen() {
     this.updateHomeActions()
-    this.audio.playIntroAudio()
+    if (this.introPlayed) {
+      this.audio.stopIntroAudio()
+    } else {
+      this.audio.playIntroAudio()
+      this.introPlayed = true
+    }
     this.showScreen('intro-screen')
   }
 
@@ -636,6 +643,7 @@ export class GameController {
   resetCollection() {
     if (this.busy) return
     this.rewards.reset()
+    this.introPlayed = false
     this.session = null
     this.closeOverlays()
     this.updateHomeActions()
