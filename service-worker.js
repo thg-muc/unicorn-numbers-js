@@ -1,13 +1,32 @@
-const CACHE_NAME = 'unicorn-numbers-v1'
-const localUrlsToCache = [
+// Offline support: everything the game needs is cached on install.
+// Bump CACHE_NAME with every release, otherwise installed apps keep the old
+// files. tests/unit/service-worker.test.js checks that the list is complete.
+const CACHE_NAME = 'unicorn-numbers-v2'
+const PRECACHE_URLS = [
   '/',
   '/index.html',
-  '/translations.js',
-  '/game.js',
+  '/styles.css',
+  '/js/main.js',
+  '/js/controller.js',
+  '/js/session.js',
+  '/js/choices.js',
+  '/js/rewards.js',
+  '/js/audio.js',
+  '/js/pictures.js',
+  '/js/particles.js',
+  '/js/shuffle.js',
+  '/js/translations.js',
   '/manifest.json',
   '/assets/icons/icon-192x192.png',
   '/assets/icons/icon-512x512.png',
   '/assets/images/background.jpg',
+  // Card fonts
+  '/assets/fonts/comic-neue-700.woff2',
+  '/assets/fonts/fredoka-600.woff2',
+  '/assets/fonts/inter-700.woff2',
+  '/assets/fonts/inter-900.woff2',
+  '/assets/fonts/nunito-900.woff2',
+  '/assets/fonts/poppins-700.woff2',
   // Audio files
   '/assets/audio/en/0.mp3',
   '/assets/audio/en/1.mp3',
@@ -29,6 +48,10 @@ const localUrlsToCache = [
   '/assets/audio/de/7.mp3',
   '/assets/audio/de/8.mp3',
   '/assets/audio/de/9.mp3',
+  '/assets/audio/en/intro.mp3',
+  '/assets/audio/en/unicorns.mp3',
+  '/assets/audio/de/intro.mp3',
+  '/assets/audio/de/unicorns.mp3',
   // Sound effects
   '/assets/audio/effects/correct-answer.mp3',
   '/assets/audio/effects/wrong-answer.mp3',
@@ -41,6 +64,7 @@ const localUrlsToCache = [
   '/favicon-32x32.png',
   '/favicon.ico',
   // Reward unicorn images
+  '/assets/rewards/00_queen.jpg',
   '/assets/rewards/01_luna.jpg',
   '/assets/rewards/02_stella.jpg',
   '/assets/rewards/03_aurora.jpg',
@@ -57,161 +81,85 @@ const localUrlsToCache = [
   '/assets/rewards/14_magic.jpg',
   '/assets/rewards/15_elsa.jpg',
 ]
-// External resources (CDN) — cached with mode: 'cors' instead of credentials: 'same-origin'
-const cdnUrlsToCache = [
-  'https://cdn.tailwindcss.com',
-  'https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Comic+Neue:wght@400;700&family=Fredoka:wght@400;600&family=Nunito:wght@400;700;900&family=Poppins:wght@400;600;800&display=swap',
-]
 
-// Install event - cache resources
 self.addEventListener('install', event => {
-  console.log('Service Worker: Installing...')
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then(cache => {
-        console.log('Service Worker: Caching App Shell')
-        const localRequests = localUrlsToCache.map(
-          url => new Request(url, { credentials: 'same-origin' })
+      .then(cache =>
+        // 'reload' skips the HTTP cache, so no outdated file gets in
+        cache.addAll(
+          PRECACHE_URLS.map(url => new Request(url, { cache: 'reload' }))
         )
-        const cdnRequests = cdnUrlsToCache.map(
-          url => new Request(url, { mode: 'cors' })
-        )
-        return cache.addAll([...localRequests, ...cdnRequests])
-      })
-      .then(() => {
-        console.log('Service Worker: Cache complete')
-        return self.skipWaiting()
-      })
-      .catch(err => {
-        console.error('Service Worker: Cache failed', err)
-        throw err
-      })
+      )
+      .then(() => self.skipWaiting())
   )
 })
 
-// Activate event - clean up old caches
 self.addEventListener('activate', event => {
-  console.log('Service Worker: Activating...')
   event.waitUntil(
     caches
       .keys()
-      .then(cacheNames => {
-        return Promise.all(
-          cacheNames.map(cache => {
-            if (cache !== CACHE_NAME) {
-              console.log('Service Worker: Deleting old cache', cache)
-              return caches.delete(cache)
-            }
-          })
+      .then(names =>
+        Promise.all(
+          names
+            .filter(name => name !== CACHE_NAME)
+            .map(name => caches.delete(name))
         )
-      })
-      .then(() => {
-        console.log('Service Worker: Ready to handle fetches')
-        return self.clients.claim()
-      })
+      )
+      .then(() => self.clients.claim())
   )
 })
 
-// Fetch event - serve from cache, fallback to network
-self.addEventListener('fetch', event => {
-  // Skip cross-origin requests
-  if (
-    !event.request.url.startsWith(self.location.origin) &&
-    !event.request.url.startsWith('https://cdn.tailwindcss.com') &&
-    !event.request.url.startsWith('https://fonts.googleapis.com')
-  ) {
-    return
-  }
+// Safari requests audio in byte ranges and refuses a plain 200 response, so a
+// cached file has to be cut to the requested range.
+async function toRangeResponse(response, rangeHeader) {
+  const match = /^bytes=(\d+)-(\d*)$/.exec(rangeHeader)
+  if (!match) return response
 
-  event.respondWith(
-    caches.match(event.request).then(response => {
-      // Return cached version or fetch from network
-      if (response) {
-        console.log('Service Worker: Serving from cache:', event.request.url)
-        return response
-      }
-
-      console.log('Service Worker: Fetching from network:', event.request.url)
-      return fetch(event.request)
-        .then(response => {
-          // Don't cache if not a valid response (allow same-origin 'basic' and cross-origin 'cors')
-          if (
-            !response ||
-            response.status !== 200 ||
-            (response.type !== 'basic' && response.type !== 'cors')
-          ) {
-            return response
-          }
-
-          // Clone the response for caching
-          const responseToCache = response.clone()
-          caches.open(CACHE_NAME).then(cache => {
-            cache.put(event.request, responseToCache)
-          })
-
-          return response
-        })
-        .catch(() => {
-          // Fallback for offline HTML requests
-          if (event.request.destination === 'document') {
-            return caches.match('/index.html')
-          }
-        })
+  const body = await response.arrayBuffer()
+  const start = Number(match[1])
+  const end = Math.min(
+    match[2] ? Number(match[2]) : body.byteLength - 1,
+    body.byteLength - 1
+  )
+  if (start > end) {
+    return new Response(null, {
+      status: 416,
+      headers: { 'Content-Range': `bytes */${body.byteLength}` },
     })
-  )
-})
-
-// Handle background sync for when connection is restored
-self.addEventListener('sync', event => {
-  if (event.tag === 'background-sync') {
-    console.log('Service Worker: Background sync')
-    event.waitUntil(
-      // Add any background sync logic here
-      Promise.resolve()
-    )
   }
-})
 
-// Handle push notifications (for future use)
-self.addEventListener('push', event => {
-  if (event.data) {
-    const options = {
-      body: event.data.text(),
-      icon: '/assets/icons/icon-192x192.png',
-      badge: '/assets/icons/icon-72x72.png',
-      vibrate: [100, 50, 100],
-      data: {
-        dateOfArrival: Date.now(),
-        primaryKey: '2',
-      },
-      actions: [
-        {
-          action: 'explore',
-          title: 'Play Game',
-          icon: '/assets/icons/icon-192x192.png',
-        },
-        {
-          action: 'close',
-          title: 'Close',
-          icon: '/assets/icons/icon-192x192.png',
-        },
-      ],
-    }
+  return new Response(body.slice(start, end + 1), {
+    status: 206,
+    headers: {
+      'Content-Type': response.headers.get('Content-Type') || 'audio/mpeg',
+      'Content-Range': `bytes ${start}-${end}/${body.byteLength}`,
+      'Content-Length': String(end - start + 1),
+      'Accept-Ranges': 'bytes',
+    },
+  })
+}
 
-    event.waitUntil(
-      self.registration.showNotification('Unicorn Numbers', options)
-    )
+// Cache first, then network
+async function respond(request) {
+  const cached = await caches.match(request)
+  if (cached) {
+    const range = request.headers.get('range')
+    return range ? toRangeResponse(cached, range) : cached
   }
-})
 
-// Handle notification click
-self.addEventListener('notificationclick', event => {
-  console.log('Service Worker: Notification click received.')
-
-  event.notification.close()
-
-  if (event.action === 'explore') {
-    event.waitUntil(clients.openWindow('/'))
+  try {
+    return await fetch(request)
+  } catch (error) {
+    if (request.mode === 'navigate') return caches.match('/index.html')
+    throw error
   }
+}
+
+self.addEventListener('fetch', event => {
+  const { request } = event
+  if (request.method !== 'GET') return
+  if (!request.url.startsWith(self.location.origin)) return
+  event.respondWith(respond(request))
 })

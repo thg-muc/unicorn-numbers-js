@@ -51,3 +51,8 @@ _dev*
 .husky/commit-msg-local
 
 .vercel
+
+# Test output
+coverage/
+test-results/
+playwright-report/

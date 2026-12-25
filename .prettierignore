@@ -1,1 +1,6 @@
 docs/
+styles.css
+coverage/
+test-results/
+playwright-report/
+.claude/
