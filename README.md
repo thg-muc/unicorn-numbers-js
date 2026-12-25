@@ -6,9 +6,9 @@ Play by identifying the correct number from the choices presented and earn magic
 
 ## 🎮 How it works
 
-- A game has **5 numbers with 3 questions each**. Every number is introduced with narration and a hand-drawn picture that has the shape of the digit, e.g. a swan for 2.
+- A game has **4 numbers with 4 questions each**, and never the numbers from the previous game. Every number is introduced with narration and a hand-drawn picture that has the shape of the digit, e.g. a swan for 2.
 - **Questions 1 and 2** are easy: the number and two clearly different letters. The picture is still visible in the first one, only its dotted digit in the second.
-- **Question 3** is hard: look-alikes such as 1 and I for the 7, or two similar numbers. The picture is hidden and only comes back after a wrong answer.
+- **Questions 3 and 4** are hard: look-alikes such as 1 and I for the 7, then two similar numbers. The picture is hidden and only comes back after a wrong answer.
 - Tapping the picture or the speaker repeats the narration.
 - Every correct answer earns a **star**. With at least **10 stars** at the end of a game, a unicorn can be picked. With fewer, the stars are kept for the next game. The first unicorn is free.
 - **My unicorns** on the home screen shows all unicorns collected so far.

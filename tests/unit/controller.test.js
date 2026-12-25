@@ -52,11 +52,11 @@ function answer(correct) {
   wait(correct ? 1700 : 2700)
 }
 
-function playRound(correct = 3) {
+function playRound(correct = 4) {
   wait(5000)
   $('#number-presentation').click()
   wait(700)
-  for (let i = 0; i < 3; i++) answer(i < correct)
+  for (let i = 0; i < 4; i++) answer(i < correct)
   wait(1700)
 }
 
@@ -201,13 +201,13 @@ describe('playing', () => {
 
   it('gives one unicorn after a perfect game', () => {
     startGame()
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 3; i++) {
       playRound()
       expect(visibleScreen()).toBe('number-presentation') // no interruption
     }
     playRound()
     expect(visibleScreen()).toBe('end-screen')
-    expect($('#score-display').textContent).toBe('You earned 15 stars!')
+    expect($('#score-display').textContent).toBe('You earned 16 stars!')
     expect($('#next-unicorn').textContent).toBe('You can pick a new unicorn!')
 
     $('#end-button').click()
@@ -223,24 +223,28 @@ describe('playing', () => {
     $('#rewards-continue-button').click()
     wait(700)
     expect(visibleScreen()).toBe('intro-screen')
+
+    // The welcome was spoken at the start and is not repeated
+    const welcomes = played.filter(audio => audio.src.endsWith('/intro.mp3'))
+    expect(welcomes).toHaveLength(1)
   })
 
   it('carries stars over to the next game', () => {
     startGame()
-    for (let i = 0; i < 5; i++) playRound(1)
+    for (let i = 0; i < 4; i++) playRound(1)
     $('#end-button').click()
     wait(1700)
-    for (let i = 0; i < 5; i++) playRound(1)
+    for (let i = 0; i < 4; i++) playRound(2)
     expect($('#next-unicorn').textContent).toBe('You can pick a new unicorn!')
   })
 
   it('offers a new game when the stars are not enough', () => {
     startGame()
-    for (let i = 0; i < 5; i++) playRound(1)
+    for (let i = 0; i < 4; i++) playRound(1)
     expect(visibleScreen()).toBe('end-screen')
-    expect($('#score-display').textContent).toBe('You earned 5 stars!')
-    expect($('#next-unicorn').textContent).toContain('5 more stars')
-    expect($$('#end-screen .is-filled')).toHaveLength(5)
+    expect($('#score-display').textContent).toBe('You earned 4 stars!')
+    expect($('#next-unicorn').textContent).toContain('6 more stars')
+    expect($$('#end-screen .is-filled')).toHaveLength(4)
 
     $('#end-button').click()
     wait(1700)
@@ -290,6 +294,16 @@ describe('full collection', () => {
       queenSeen: false,
     })
     expect($('#start-screen .reset-button').classList).toContain('hidden')
+
+    // Starting over is a new beginning, with the spoken welcome
+    played = []
+    $('#lang-en').click()
+    wait(700)
+    $('.mystery-card').click()
+    wait(1600)
+    $('#rewards-continue-button').click()
+    wait(700)
+    expect(played.at(-1).src).toBe('assets/audio/en/intro.mp3')
   })
 
   it('shows the queen to players who finished before she existed', async () => {
@@ -326,7 +340,7 @@ describe('full collection', () => {
   it('still ends a game properly, without star meters', async () => {
     await start({ rewards: { unlockedIds: ALL_IDS, queenSeen: true } })
     startGame()
-    for (let i = 0; i < 5; i++) playRound()
+    for (let i = 0; i < 4; i++) playRound()
     expect(visibleScreen()).toBe('end-screen')
     expect($('#next-unicorn').textContent).toContain('all unicorns')
     expect($('#end-screen .star-meter').classList).toContain('hidden')

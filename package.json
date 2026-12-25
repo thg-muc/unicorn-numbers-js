@@ -1,6 +1,6 @@
 {
   "name": "unicorn-numbers-js",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Educational number recognition game for children",
   "main": "index.html",
   "scripts": {

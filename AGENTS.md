@@ -43,10 +43,11 @@ Test all of these on bigger changes (layout, screen flow, audio, service worker,
 
 ## Game rules
 
-- 5 numbers per game, 3 questions per number. A question has one attempt; a wrong answer shows the solution and the picture.
-- Questions 1-2 are `easy` (clearly different letters). Question 3 is hard: randomly `similar` (a similar number and a similar letter) or `similar-numbers`.
+- 4 numbers per game, 4 questions per number. No number repeats from the previous game (`lastNumbers` in localStorage). A question has one attempt; a wrong answer shows the solution and the picture.
+- Questions 1-2 are `easy` (clearly different letters). Question 3 is `similar` (a similar number and a similar letter), question 4 is `similar-numbers`.
 - The hint fades out: `picture`, then `dots` (only the dotted digit), then `listen` (speaker icon). Tapping it always repeats the narration.
-- 1 star per correct answer. With `STARS_PER_UNICORN` stars at the end of a game a unicorn can be picked, which uses up all stars. Fewer stars carry over. So a perfect game gives exactly one unicorn. The first one is free.
+- 1 star per correct answer. With `STARS_PER_UNICORN` stars at the end of a game a unicorn can be picked, which uses up all stars. Fewer stars carry over. So a perfect game (16) gives exactly one unicorn, and the easy questions alone (8) are not enough. The first one is free.
+- The spoken welcome (`intro.mp3`) plays only at the first intro screen after opening the app and after starting over.
 - With the 15th unicorn the Unicorn Queen appears once (`queenSeen`), also for collections completed before she existed. Tapping her in the gallery shows her again.
 - The gallery ("My unicorns") is on the start and intro screen as soon as one unicorn is unlocked. It shows only unlocked ones, plus the queen once the collection is full.
 - The reset button only appears on the start and intro screen once all unicorns are unlocked, and always asks first.
@@ -69,7 +70,7 @@ Test all of these on bigger changes (layout, screen flow, audio, service worker,
 - **Taps:** children tap fast and repeatedly. Every handler has to respect `this.busy`, which is set while something animates, including the fade-in of a new screen.
 - **Timers on a screen** go through `later()`, so they stop when the screen changes.
 - **Service worker:** add new files to `PRECACHE_URLS` and bump `CACHE_NAME` with every release. Otherwise installed apps keep the old version.
-- **Saved progress** (`unicornRewards`, `preferredLanguage` in localStorage) belongs to real children. Keep old saves readable.
+- **Saved progress** (`unicornRewards`, `preferredLanguage`, `lastNumbers` in localStorage) belongs to real children. Keep old saves readable.
 - **Layout:** every screen has to fit without scrolling, including on phones in landscape, where Safari leaves only about 270px of height (`--vh` is the visible height). Size by viewport width and height (`min(..vw, ..vh)`); tap targets are at least 48px.
 - **iOS PWA:** keep `apple-mobile-web-app-status-bar-style` on `black-translucent` and the `min-height: 100lvh` for `display-mode: standalone`. With `default`, all taps are shifted after opening the app in landscape and turning it; without the height there is a white strip at the bottom. Always test: open in portrait, open in landscape, and turn it both ways.
 - **Tailwind stays on version 3:** version 4 needs Safari 16.4 / Chrome 111, which would lock out older tablets.
